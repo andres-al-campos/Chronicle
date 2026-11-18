@@ -1,5 +1,5 @@
 #!/bin/bash
-# Law: ./build.sh leaves only this version's zips in artifacts/ and moves other
+# Test: ./build.sh leaves only this version's zips in artifacts/ and moves other
 # versions' into artifacts/old_versions/, and building the same version twice
 # doesn't archive a copy of itself. Builds twice in a scratch copy, so the real
 # artifacts/ is untouched.

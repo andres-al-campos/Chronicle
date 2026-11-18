@@ -1,6 +1,6 @@
 # Export
 
-Updated 2026-10-28 17:45, at 0.5.0.
+Updated 2026-11-17 21:03, at 0.5.0.
 
 The browser extension saves your claude.ai conversations to a JSON file the
 pipeline ingests. The same build runs in Chrome and Firefox.
@@ -111,7 +111,7 @@ that, being signed out.
 - `./build.sh` moves other versions' zips into `artifacts/old_versions/` before
   it builds, so `artifacts/` holds only the current version. This version's
   zips stay to be overwritten: archiving them too left a copy of a same-version
-  rebuild in `old_versions/`. The old-versions law builds twice to catch that.
+  rebuild in `old_versions/`. The old-versions test builds twice to catch that.
 - The gate's height is set by hand (`#gate`'s min-height in popup.html) to match
   the fresh setup view, so the popup doesn't resize when the controls replace
   it. The Chromium drive fails when they drift apart.

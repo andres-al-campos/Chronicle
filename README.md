@@ -114,7 +114,7 @@ extension/    Chrome and Firefox extension — captures Claude.ai exports
 pipeline/     Python CLI — ingest, summarize, synthesize, search, MCP server
 files/        Summarization/synthesis prompts and the original design specs
 dev/features/     What a user can do, and the check for each
-build.sh      Builds the extension; `check` runs the laws and drives
+build.sh      Builds the extension; `check` runs the checks and drives
 ```
 
 Processed data (your summaries, the search index, raw exports) lives outside version
