@@ -1,121 +1,137 @@
 # Chronicle
 
-A personal encyclopedia of your Claude.ai conversations — captured, summarized, and
-made searchable from your own machine.
+Find what you decided with Claude, months later.
 
-Chronicle takes the conversations you've had with Claude and turns them into a
-durable, browsable record: every conversation gets a concise markdown summary, and
-those summaries roll up into period entries (half-month → quarter → year). The whole
-corpus is searchable, and an MCP server lets Claude itself read back through it — to
-recall what you decided, quote what you actually said, or revisit old threads with
-fresh eyes.
+![Chrome](https://img.shields.io/badge/Chrome-555555?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI%2BPHBhdGggZmlsbD0iI0VBNDMzNSIgZD0iTTI0IDJhMjIgMjIgMCAwIDEgMTkuMDUgMTFIMjRhMTEgMTEgMCAwIDAtMTAuMiA2LjlMNS42IDEyQTIyIDIyIDAgMCAxIDI0IDJ6Ii8%2BPHBhdGggZmlsbD0iIzM0QTg1MyIgZD0iTTQuOTUgMTMgMTQuNDcgMjkuNUExMSAxMSAwIDAgMCAyNiAzNC44TDIxIDQ1LjhBMjIgMjIgMCAwIDEgNC45NSAxM3oiLz48cGF0aCBmaWxsPSIjRkJCQzA0IiBkPSJNNDMuMDUgMTNBMjIgMjIgMCAwIDEgMjEuNSA0NS45TDMzLjUgMjkuNUExMSAxMSAwIDAgMCAzMCAxM3oiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIxMC41IiBmaWxsPSIjZmZmIi8%2BPGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iOC40IiBmaWxsPSIjNDI4NUY0Ii8%2BPC9zdmc%2B)
+![Firefox 127+](https://img.shields.io/badge/Firefox_127%2B-555555?logo=firefoxbrowser&logoColor=FF7139)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=FFD43B)
+[![License](https://img.shields.io/github/license/andres-al-campos/Chronicle?color=2a8f3a)](LICENSE)
 
 ![Chronicle on sample data: export the year's chats, summarize each, roll them up, then ask Claude about the year](docs/demo.webp)
 
-Everything runs locally. Your conversations never leave your machine except for the
-summarization passes you explicitly run.
+Chronicle turns your claude.ai conversations into a record you can search: what you decided, what you said, and how your thinking changed. A browser extension exports the conversations, a command-line program summarizes them, and Claude can read the result.
 
-## How it works
+## Why Chronicle
 
-Chronicle is three pieces that hand off to each other:
+Claude can already [search your past chats](https://support.claude.com/en/articles/11817273), on paid plans, when you ask it to. It finds pieces of conversations, and chats inside a project are searched only from that project. Chronicle is for looking back over a long time:
 
-1. **The browser extension** (`extension/`) — a Chrome and Firefox extension that
-   exports your Claude.ai conversation history (all of it, or a date-bounded slice)
-   as a single JSON file.
-2. **The pipeline** (`pipeline/`) — a Python CLI that ingests those exports, splits
-   them into per-conversation files, tracks freshness from timestamps, and
-   orchestrates Claude to write the summaries and period entries.
-3. **The MCP server** (`pipeline/chronicle/mcp_server.py`) — exposes the processed
-   archive to Claude Desktop as a set of search/read tools, so you can ask Claude to
-   find, quote, and reflect on past conversations.
+- **It sees everything at once.** Conversations in and out of projects are in one record.
+- **It steps back.** Chronicle writes entries for half-months, quarters and years, so you can ask what a season was about.
+- **It's yours.** The record is plain text files on your computer, and stays there if a chat is deleted.
 
-```
-Claude.ai  ──(extension)──▶  export.json  ──(pipeline)──▶  summaries + entries  ──(MCP)──▶  Claude Desktop
-```
+## Features
 
-## Quick start
+### Export
 
-### 1. Build and install the extension
+- **All or part.** Fetch every conversation, or those updated between two dates. It keeps going with the popup closed.
+- **Only what changed.** Conversations that haven't changed since you last downloaded them are skipped. Deleted ones are noted.
+- **Pick what to save.** Conversations are listed with title, date and word count, and the ones you check are saved as one JSON file.
+- **Badge.** Checked every hour. The toolbar icon counts what changed since your last export, or shows a red "!" when you're signed out.
+- **Weekly reminder.** One notification a week, only when something changed or you're signed out.
 
-```bash
-./build.sh            # lints + builds the extension into artifacts/ (needs Node 20+); older builds go to artifacts/old_versions/
-```
+### Summaries
 
-One build runs in both browsers.
+- **One command.** `uv run chronicle` reads the newest export, summarizes each conversation that's new or changed, and updates the search index.
+- **Preview.** `--dry-run` lists what would be summarized. `--ingest-only` reads the export and stops there. Neither calls Claude.
+- **Period entries.** `uv run chronicle syn` writes the half-month, quarter and year entries that are missing or out of date. A month with fewer than 10 conversations gets one entry instead of two.
+- **Your pick of model**, effort, and how many run at once.
+- **Nothing lost.** A conversation deleted on claude.ai is moved to a `deleted` folder, with its summary.
 
-- **Chrome**: open `chrome://extensions`, turn on **Developer mode**, click **Load
-  unpacked** and pick `artifacts/chrome/`. After a rebuild, click the reload arrow
-  on the extension's card. From a release, unzip `chronicle_export-<version>-chrome.zip`
-  and load that folder the same way.
-- **Firefox** (127 or later): open `about:debugging` → **This Firefox** → **Load
-  Temporary Add-on** and pick `artifacts/chronicle_export-<version>.zip` (or
-  `extension/manifest.json` for a live-reload dev copy). Temporary add-ons are
-  removed when Firefox quits.
+### Search
 
-Click Chronicle Export in the toolbar to export your history. If you're signed out
-of claude.ai, the popup says so and its **Sign in** button takes you there; Fetch
-opens a claude.ai tab itself when none is open. The toolbar badge counts the
-conversations changed since your last export (or shows "!" when you're signed out),
-and a weekly notification reminds you when there's something new.
+- **From the terminal.** Searches titles, topics and keywords, and the summaries' text if you ask. It can be narrowed to a period or to the conversations marked most significant.
+- **From Claude.** An MCP server lets Claude find conversations, list them by date or project, read summaries and entries, see which themes keep coming back, and quote the exact words of a conversation.
 
-It needs access to claude.ai, which both browsers grant at install. If you turn it
-off later, the popup says where to turn it back on: in Firefox, `about:addons` →
-Chronicle Export → **Permissions**; in Chrome, the extension's **Details** →
-**Site access**.
+### Cost and safety
 
-### 2. Set up the pipeline
+- **Costs are yours to choose.** Reading exports and searching are free and can run on their own. Summaries use your Claude account, so they run only when you start them.
+- **On your computer.** The text of a conversation goes to Claude when it's summarized, or when you let Claude read the record. Nothing else leaves.
+- **Conversations aren't trusted.** Anything you once pasted into a chat could hold instructions, so Claude summarizes with its file-writing and shell tools turned off.
+
+## Compatibility
+
+- **Browsers:** Chrome, or Firefox 127 or later.
+- **Computer:** Python 3.11 or later with [uv](https://docs.astral.sh/uv/), [Node](https://nodejs.org) 20 or later to build the extension, and [Claude Code](https://claude.com/claude-code), signed in, for summaries. I've only used it on a Mac.
+- **claude.ai:** a change to claude.ai can break the export until Chronicle is updated.
+
+## Getting Started
+
+The newest code isn't in a release yet, so build it.
+
+**1. Build the extension.**
 
 ```bash
-uv venv                       # creates .venv/ (uses https://github.com/astral-sh/uv)
+git clone https://github.com/andres-al-campos/Chronicle.git
+cd Chronicle
+./build.sh
+```
+
+**2. Load it.**
+
+- **Chrome:** open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `artifacts/chrome/`.
+- **Firefox:** open `about:debugging` → **This Firefox** → **Load Temporary Add-on** and pick the zip in `artifacts/`. Firefox removes it when it quits.
+
+**3. Set up the summaries.**
+
+```bash
+uv venv
 uv pip install -e ./pipeline
-uv run chronicle --help
+claude auth login
 ```
 
-Python 3.11+; no third-party runtime dependencies. Drop an export into the inbox and
-run the whole loop with one command:
+**4. Export and summarize.** Click Chronicle in the toolbar, export, and move the file into `pipeline-data/inbox/`. Then:
 
 ```bash
-uv run chronicle          # ingest the latest export, summarize everything stale, reindex
+uv run chronicle --dry-run   # shows what would be summarized
+uv run chronicle             # does it
 ```
 
-That's the default — bare `chronicle` brings the archive up to date (it calls Claude, so
-it costs money; use `chronicle sync --ingest-only` for the free ingest, or `--dry-run` to
-preview). Period rollups (half-month → quarter → year) are a separate step:
-`chronicle syn`. See **[pipeline/README.md](pipeline/README.md)** for the full command
-reference, directory layout, and freshness model.
+## Optional Setup
 
-### 3. (Optional) Wire up the MCP server
+- **Ask Claude:** run `uv pip install -e './pipeline[mcp]'`, then add this to Claude Desktop's `claude_desktop_config.json` and restart Claude Desktop.
 
-Install the MCP extra and point Claude Desktop at it:
+  ```json
+  {
+    "mcpServers": {
+      "chronicle": { "command": "/absolute/path/to/Chronicle/.venv/bin/chronicle-mcp" }
+    }
+  }
+  ```
+
+- **Read exports as they arrive (Mac only):** run `uv run chronicle install-agent`. It calls no model, so it's free.
+
+## Command Line
 
 ```bash
-uv pip install -e './pipeline[mcp]'
+uv run chronicle                    # read the newest export, summarize, update search
+uv run chronicle --dry-run          # show what would be summarized
+uv run chronicle --ingest-only      # only read the export
+uv run chronicle status             # what's in, what's out of date
+uv run chronicle summarize -d 2026_Q2   # one date or period; --force does it again
+uv run chronicle syn                # period entries that are missing or out of date
+uv run chronicle syn -p 2026_Q2     # one period
+uv run chronicle find "word"        # search; --body includes the summaries' text
+uv run chronicle ls                 # conversations in a table
+uv run chronicle stale              # what needs summarizing
+uv run chronicle rebuild-state      # rebuild its records from the files
+uv run chronicle install-agent      # read exports as they arrive (Mac only)
 ```
 
-Add a server entry to Claude Desktop's `claude_desktop_config.json` that runs
-`chronicle-mcp` (the `uv run --project ./pipeline chronicle-mcp` form works well).
-Restart Claude Desktop to pick it up. The server exposes tools for finding
-conversations, reading summaries and period entries, browsing index cards, mapping
-recurring themes, and pulling verbatim passages.
+`uv run chronicle --help` lists the rest.
 
-## Security posture
-
-Chronicle treats your conversation content as untrusted input (it's anything you've
-ever pasted into Claude). Every `claude` invocation in the summarize/synthesize passes
-runs with file-writing and shell tools disabled and a spend cap — the Python wrapper
-is the only thing that writes files. Details in
-[pipeline/README.md](pipeline/README.md#security-posture) and
-`pipeline/chronicle/claude_invoke.py`.
-
-## Layout
+## Project Structure
 
 ```
-extension/    Chrome and Firefox extension — captures Claude.ai exports
-pipeline/     Python CLI — ingest, summarize, synthesize, search, MCP server
-files/        Summarization/synthesis prompts and the original design specs
-dev/features/     What a user can do, and the check for each
-build.sh      Builds the extension; `check` runs the checks and drives
+Chronicle/
+├── extension/       # the browser extension
+├── pipeline/
+│   └── chronicle/   # the command line and the MCP server
+├── files/           # the prompts, and the first designs
+├── tests/           # checks, and drives that run the extension
+├── dev/features/    # what each feature does
+└── build.sh         # build and check the extension
 ```
 
-Processed data (your summaries, the search index, raw exports) lives outside version
-control by design — see `.gitignore`.
+## License
+
+[AGPL-3.0](LICENSE). How the parts fit together is in [development](docs/development.md).
