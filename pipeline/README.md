@@ -31,18 +31,21 @@ If summarize fails with `401 Invalid authentication credentials`, this login is 
 expired — re-run `claude auth login`. (Ingest, search, and the MCP tools don't call Claude
 and work without it.)
 
-## Directory layout (under `data/`)
+## Directory layout
 
 ```
-data/
-├── exports/                  # Raw JSON from the extension. Drop files here.
+library/                      # What you read. Open it as an Obsidian vault if you like.
 ├── conversations/YYYY-MM/    # Per-conversation JSON, split on ingest.
-│   └── deleted/              # Tombstoned conversations (soft-delete).
+├── conversations/deleted/    # Tombstoned conversations (soft-delete).
 ├── summaries/YYYY-MM/        # Per-conversation markdown, written by Claude.
-│   └── deleted/              # Tombstoned summaries.
-├── entries/                  # Period entries, written by Claude.
+├── summaries/deleted/        # Tombstoned summaries.
+└── entries/                  # Period entries, written by Claude.
+
+pipeline-data/                # What the pipeline works from.
+├── inbox/                    # Raw JSON from the extension. Drop files here.
 ├── state.json                # Freshness ledger.
-└── pending.md                # Current delta — what needs summarizing/synthesizing.
+├── index.json                # Search index.
+└── pending.md                # Current delta: what needs summarizing/synthesizing.
 ```
 
 ## Commands
@@ -60,7 +63,7 @@ Period rollups are deliberately *not* part of this loop — run `chronicle synth
 when you want to refresh the half-month/quarter/year entries.
 
 ### `chronicle ingest [path]`
-Parse one export (or every unprocessed file in `data/exports/`), split into
+Parse one export (or every unprocessed file in `pipeline-data/inbox/`), split into
 per-conversation files, update `state.json`, regenerate `pending.md`, fire a
 macOS notification. Does not call Claude.
 
@@ -70,21 +73,20 @@ unprocessed exports, whether the `claude` binary is available, and whether
 the launchd auto-ingest agent is installed.
 
 ### `chronicle summarize`
-Run Claude to generate per-conversation summaries. Only command that calls
-Claude (and `synthesize`). Targets are explicit:
+Run Claude to generate per-conversation summaries. Targets are explicit:
 
 - `--uuid UUID` — one conversation
-- `--period YYYY-MM` — every stale conversation in that month
+- `--date LABEL` — every stale conversation in a day, month, quarter or year; two days make a range
 - `--all-stale` — default; every conversation with `summary_stale == true`
-- `--budget 0.50` — max USD per invocation (default 0.50)
 
-### `chronicle synthesize --period LABEL --range START END`
-Build a period entry from the fresh summaries in the range. Refuses to run
-if any conversation in the period has a stale summary — run `summarize`
-first. Default budget: 2.00 USD.
+### `chronicle synthesize [--period LABEL]`
+Build a period entry, such as `2026_Apr_H1`, `2026_Q2` or `2026`. With no
+`--period`, builds every missing or stale entry whose period has ended. A
+half-month with stale summaries asks whether to go on without them. A quarter
+or year won't run until the entries under it are fresh.
 
 ### `chronicle install-agent` / `chronicle uninstall-agent`
-macOS-only. Installs a launchd agent that watches `data/exports/` for new
+macOS-only. Installs a launchd agent that watches `pipeline-data/inbox/` for new
 files and runs `chronicle ingest` automatically. Logs to
 `~/Library/Logs/Chronicle/`.
 
@@ -104,7 +106,8 @@ unlinked.
 ## Security posture
 
 Every `claude -p` invocation runs with
-`--disallowedTools Bash,Write,Edit,NotebookEdit` and `--max-budget-usd`.
+`--disallowedTools Bash,Write,Edit,NotebookEdit`. Only `backfill-keywords` sets a
+spending cap (`--max-budget-usd`); summarize and synthesize set none.
 Conversation content is treated as attacker-controllable (anything you've
 ever pasted into Claude); the Python wrapper is the only thing that writes
 files. See `chronicle/claude_invoke.py`.
