@@ -118,9 +118,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="chronicle", description="Chronicle pipeline.")
     sub = parser.add_subparsers(dest="command")
 
-    p_ingest = sub.add_parser("ingest", aliases=["ing"], help="Import conversation exports from data/inbox/.")
-    p_ingest.add_argument("path", nargs="?", help="Specific file to ingest. Default: every unprocessed file in data/inbox/.")
-    p_ingest.add_argument("-l", "--latest", action="store_true", help="Process only the most recent file in data/inbox/ (by modification time).")
+    p_ingest = sub.add_parser("ingest", aliases=["ing"], help="Import conversation exports from pipeline-data/inbox/.")
+    p_ingest.add_argument("path", nargs="?", help="Specific file to ingest. Default: every unprocessed file in pipeline-data/inbox/.")
+    p_ingest.add_argument("-l", "--latest", action="store_true", help="Process only the most recent file in pipeline-data/inbox/ (by modification time).")
     p_ingest.set_defaults(func=_ingest_cmd)
 
     p_sync = sub.add_parser(
@@ -130,7 +130,7 @@ def build_parser() -> argparse.ArgumentParser:
         "Calls Claude and costs money — use --ingest-only for the old free "
         "ingest, or --dry-run to preview what would be summarized.",
     )
-    p_sync.add_argument("path", nargs="?", help="Specific export to ingest. Default: the latest unprocessed file in data/inbox/.")
+    p_sync.add_argument("path", nargs="?", help="Specific export to ingest. Default: the latest unprocessed file in pipeline-data/inbox/.")
     p_sync.add_argument("-i", "--ingest-only", action="store_true", help="Stop after ingest — no summarize, no Claude, no spend (the old default).")
     p_sync.add_argument("-n", "--dry-run", action="store_true", help="Ingest, then list the conversations that would be summarized without calling Claude.")
     p_sync.add_argument("-w", "--workers", type=int, default=1, help="Parallel claude invocations for the summarize pass (default 1; try 4 for bulk).")
@@ -279,7 +279,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rebuild.add_argument("-c", "--compare", action="store_true", help="Compare existing state.json against what disk says. Implies --dry-run.")
     p_rebuild.set_defaults(func=lambda a: __import__("chronicle.rebuild_state", fromlist=["run"]).run(a))
 
-    p_install = sub.add_parser("install-agent", help="Install launchd agent that auto-ingests new files in data/inbox/.")
+    p_install = sub.add_parser("install-agent", help="Install launchd agent that auto-ingests new files in pipeline-data/inbox/.")
     p_install.set_defaults(func=_install_agent_cmd)
     p_uninstall = sub.add_parser("uninstall-agent", help="Remove the launchd agent.")
     p_uninstall.set_defaults(func=_uninstall_agent_cmd)

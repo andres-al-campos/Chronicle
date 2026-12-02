@@ -63,7 +63,7 @@ def print_status() -> None:
     if stale_entries:
         for label in stale_entries:
             print(f"  · {label}")
-    print(f"Unprocessed in data/inbox/: {len(unprocessed)}")
+    print(f"Unprocessed in pipeline-data/inbox/: {len(unprocessed)}")
     for name in unprocessed:
         print(f"  · {name}")
 
@@ -86,4 +86,4 @@ def print_status() -> None:
     agent = _launchd_installed()
     print(f"launchd agent:    {'installed' if agent else 'not installed'}")
     if not agent:
-        print("  (run `chronicle install-agent` to auto-ingest new files in data/inbox/)")
+        print("  (run `chronicle install-agent` to auto-ingest new files in pipeline-data/inbox/)")

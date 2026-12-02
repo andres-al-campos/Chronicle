@@ -1,4 +1,4 @@
-"""Parse export JSON files from data/inbox/ and split into per-conversation files.
+"""Parse export JSON files from pipeline-data/inbox/ and split into per-conversation files.
 
 For each conversation in the export:
 - Write data/conversations/YYYY-MM/{uuid}.json (YYYY-MM from created_at).
@@ -9,7 +9,7 @@ For each uuid in export_metadata.deleted_uuids:
   */deleted/ subdirs (never unlink).
 - Set state.conversations[uuid].deleted_at.
 
-After processing: regenerate data/pending.md and fire a macOS notification.
+After processing: regenerate pipeline-data/pending.md and fire a macOS notification.
 Only the conversation metadata + full JSON body are written; no Claude is called.
 """
 
@@ -307,7 +307,7 @@ def ingest_all(
     *,
     latest: bool = False,
 ) -> dict[str, Any]:
-    """Ingest export files from data/inbox/.
+    """Ingest export files from pipeline-data/inbox/.
 
     - explicit_path: process exactly this file.
     - latest=True: process only the most recently modified file in inbox/.

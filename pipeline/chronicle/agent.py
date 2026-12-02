@@ -1,7 +1,7 @@
-"""launchd agent for auto-ingesting files dropped into data/inbox/.
+"""launchd agent for auto-ingesting files dropped into pipeline-data/inbox/.
 
 WatchPaths fires on kernel-level FS events — zero idle CPU. The agent just
-runs `chronicle ingest` once whenever a file in data/inbox/ changes, then
+runs `chronicle ingest` once whenever a file in pipeline-data/inbox/ changes, then
 exits. Opt-in: users who want manual control never install it.
 """
 

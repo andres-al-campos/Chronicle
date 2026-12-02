@@ -4,7 +4,7 @@
   produce text. Critical because conversation content is attacker-controllable
   (past me, copy-pasted material from anywhere); prompt-injection can't trigger
   filesystem writes if Claude has no file tools.
-- `--max-budget-usd` caps runaway cost per invocation.
+- `max_budget_usd` caps a call's cost when the caller sets it. Only backfill_keywords does.
 - The Python wrapper is the only thing that writes files.
 """
 
