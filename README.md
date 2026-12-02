@@ -1,13 +1,13 @@
 # Chronicle
 
+![Chronicle on sample data: export the year's chats, summarize each, roll them up, then ask Claude about the year](docs/demo.webp)
+
+A searchable archive of your Claude conversations, built on your own machine. Every conversation gets a short summary, and those roll up into half-month, quarter and year entries, so you can look back at what you decided six months ago. An MCP server lets Claude read those summaries, or the exact passage when the wording matters.
+
 ![Chrome](https://img.shields.io/badge/Chrome-555555?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI%2BPHBhdGggZmlsbD0iI0VBNDMzNSIgZD0iTTI0IDJhMjIgMjIgMCAwIDEgMTkuMDUgMTFIMjRhMTEgMTEgMCAwIDAtMTAuMiA2LjlMNS42IDEyQTIyIDIyIDAgMCAxIDI0IDJ6Ii8%2BPHBhdGggZmlsbD0iIzM0QTg1MyIgZD0iTTQuOTUgMTMgMTQuNDcgMjkuNUExMSAxMSAwIDAgMCAyNiAzNC44TDIxIDQ1LjhBMjIgMjIgMCAwIDEgNC45NSAxM3oiLz48cGF0aCBmaWxsPSIjRkJCQzA0IiBkPSJNNDMuMDUgMTNBMjIgMjIgMCAwIDEgMjEuNSA0NS45TDMzLjUgMjkuNUExMSAxMSAwIDAgMCAzMCAxM3oiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIxMC41IiBmaWxsPSIjZmZmIi8%2BPGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iOC40IiBmaWxsPSIjNDI4NUY0Ii8%2BPC9zdmc%2B)
 ![Firefox 127+](https://img.shields.io/badge/Firefox_127%2B-555555?logo=firefoxbrowser&logoColor=FF7139)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=FFD43B)
 [![License](https://img.shields.io/github/license/andres-al-campos/Chronicle?color=2a8f3a)](LICENSE)
-
-![Chronicle on sample data: export the year's chats, summarize each, roll them up, then ask Claude about the year](docs/demo.webp)
-
-A searchable archive of your Claude conversations, built on your own machine. Every conversation gets a short summary, and those roll up into half-month, quarter and year entries, so you can look back at what you decided six months ago. An MCP server lets Claude read those summaries, or the exact passage when the wording matters.
 
 ## Why Chronicle
 
