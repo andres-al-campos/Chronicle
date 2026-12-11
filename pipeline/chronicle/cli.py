@@ -10,7 +10,7 @@ from pathlib import Path
 # latest of its family. The exact model that ran is read back from the CLI's
 # JSON output and recorded, so provenance doesn't need a pinned ID here.
 MODEL_ALIASES: dict[str, str] = {
-    "opus5": "claude-opus-5",
+    "opus5": "claude-opus-5-5",
 }
 
 # The summarize/synthesize default: the latest Opus, named once here.
