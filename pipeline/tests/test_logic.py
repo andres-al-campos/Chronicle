@@ -219,15 +219,15 @@ class ParsePeriod(unittest.TestCase):
 
 class CanonicalLabel(unittest.TestCase):
     def test_idempotent_on_canonical_forms(self):
-        for lbl in ("2026_Apr_H1", "2026_Apr_H2", "2026_Apr_H1-H2",
+        for lbl in ("2026_04_H1", "2026_04_H2", "2026_04_H1-H2",
                     "2026_Q2", "2026"):
             self.assertEqual(canonical_label(lbl), lbl, lbl)
 
-    def test_numeric_month_canonicalizes_to_abbr(self):
-        self.assertEqual(canonical_label("2026_04_H1"), "2026_Apr_H1")
+    def test_month_name_canonicalizes_to_numeric(self):
+        self.assertEqual(canonical_label("2026_Apr_H1"), "2026_04_H1")
 
     def test_dash_forms_canonicalize(self):
-        self.assertEqual(canonical_label("2026-03-h1"), "2026_Mar_H1")
+        self.assertEqual(canonical_label("2026-03-h1"), "2026_03_H1")
         self.assertEqual(canonical_label("2026-q2"), "2026_Q2")
 
 
@@ -241,9 +241,9 @@ class ChildrenFor(unittest.TestCase):
     def test_quarter_children_are_six_halves(self):
         self.assertEqual(
             children_for("2026_Q2"),
-            ["2026_Apr_H1", "2026_Apr_H2",
-             "2026_May_H1", "2026_May_H2",
-             "2026_Jun_H1", "2026_Jun_H2"])
+            ["2026_04_H1", "2026_04_H2",
+             "2026_05_H1", "2026_05_H2",
+             "2026_06_H1", "2026_06_H2"])
 
     def test_half_has_no_children(self):
         self.assertEqual(children_for("2026_Apr_H1"), [])
@@ -279,7 +279,7 @@ class ResolveHalfLabel(unittest.TestCase):
     def test_sparse_h1_redirects_to_merged(self):
         st = self._state_with_n_convs(4)
         label, msg = _resolve_half_label(st, "2026_Apr_H1")
-        self.assertEqual(label, "2026_Apr_H1-H2")
+        self.assertEqual(label, "2026_04_H1-H2")
         self.assertIsNotNone(msg)
 
     def test_dense_h1_passes_through(self):
@@ -296,14 +296,14 @@ class ResolveHalfLabel(unittest.TestCase):
     def test_sparse_bare_month_normalizes_to_canonical_merged(self):
         st = self._state_with_n_convs(4)
         label, msg = _resolve_half_label(st, "2026_Apr")
-        self.assertEqual(label, "2026_Apr_H1-H2")
+        self.assertEqual(label, "2026_04_H1-H2")
         self.assertIsNotNone(msg)
 
     def test_threshold_boundary_is_sparse_below_only(self):
         # SPARSE_MONTH_THRESHOLD == 10: exactly 10 is dense (>=), 9 sparse.
         st9 = self._state_with_n_convs(9)
         self.assertEqual(
-            _resolve_half_label(st9, "2026_Apr_H1")[0], "2026_Apr_H1-H2")
+            _resolve_half_label(st9, "2026_Apr_H1")[0], "2026_04_H1-H2")
         st10 = self._state_with_n_convs(10)
         self.assertEqual(
             _resolve_half_label(st10, "2026_Apr_H1")[0], "2026_Apr_H1")
