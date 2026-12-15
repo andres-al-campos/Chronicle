@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>Chronicle Export</title>
@@ -129,6 +129,11 @@
     }
     .toggle-switch input:checked + .toggle-track::after {
       transform: translateX(16px);
+    }
+    /* The real checkbox is invisible, so the track carries its focus ring. */
+    .toggle-switch input:focus-visible + .toggle-track {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .date-row {
@@ -390,9 +395,9 @@
     <div id="setupPanel">
       <div id="lastDownload" class="last-download hidden"></div>
       <div class="setup-row">
-        <span class="toggle-text">Export all conversations</span>
+        <span class="toggle-text" id="fetchAllLabel">Export all conversations</span>
         <label class="toggle-switch">
-          <input type="checkbox" id="fetchAll" checked>
+          <input type="checkbox" id="fetchAll" role="switch" aria-labelledby="fetchAllLabel" checked>
           <span class="toggle-track"></span>
         </label>
       </div>

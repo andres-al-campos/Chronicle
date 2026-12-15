@@ -82,6 +82,8 @@ function applyFetchAllState() {
   } else {
     els.dateRow.classList.remove('dates-disabled');
   }
+  // Dimmed is not enough: disabled takes the dates out of Tab order and tells a screen reader they're off.
+  for (const input of els.dateRow.querySelectorAll('input')) input.disabled = els.fetchAll.checked;
 }
 
 // ──────────────────────────── log rendering ────────────────────────────
