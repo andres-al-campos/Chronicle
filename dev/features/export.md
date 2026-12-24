@@ -164,5 +164,5 @@ that, being signed out.
 
 - 2026-10-27 19:56, 0.4.0. No controls until the sign-in check passes; the gate uses their space to say
   what's wrong (Alejandro: "i shouldnt even show you the controls until you
-  signed in. so it can use that space to notify you"). Applies *Use motion
-  only where the user should look*: the popup opens at its final size and the gate's answer fades in.
+  signed in. so it can use that space to notify you"). Applies *Change things
+  smoothly, and only where the user should look*: the popup opens at its final size and the gate's answer fades in.
