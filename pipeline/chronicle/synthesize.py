@@ -28,6 +28,7 @@ from typing import Any
 
 from . import pending as pending_mod
 from . import state as state_mod
+from .code_work import brief as code_brief, collect as code_collect
 from .sizes import entry_range, warning as size_warning
 from .calendar import (
     ABBR_TO_MONTH,
@@ -801,7 +802,7 @@ def _run_one(args: Any) -> None:
                 if answer not in ("y", "yes"):
                     print("Aborted. Summarize first, then re-run synthesize.")
                     return
-        if not items:
+        if not items and not code_collect(range_start, range_end):
             _write_empty_stub(args, tier, range_start, range_end, state)
             return
     else:
@@ -883,6 +884,7 @@ def _run_one(args: Any) -> None:
         f"# Period to synthesize\n\n"
         f"{args.period} — {tier} — {range_start} → {range_end}\n\n"
         f"{metrics_target}"
+        f"{code_brief(code_collect(range_start, range_end))}"
         f"# Pending / delta context\n\n{pending_text or '(none)'}\n\n"
         f"---\n\n"
         f"# Inputs ({tier}: {len(items)} {'summary' if tier == 'half' else 'child entry'}{'ies' if len(items) != 1 else ''})\n\n"

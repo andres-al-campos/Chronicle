@@ -50,7 +50,7 @@ Claude can already [search your past chats](https://support.claude.com/en/articl
 ### Cost and safety
 
 - **Costs are yours to choose.** Reading exports and searching are free and can run on their own. Summaries use your Claude account, so they run only when you start them.
-- **On your computer.** The text of a conversation goes to Claude when it's summarized, or when you let Claude read the record. Nothing else leaves.
+- **On your computer.** The text of a conversation goes to Claude when it's summarized, or when you let Claude read the record. Building a period entry also sends excerpts of your Claude Code sessions from that period. Nothing else leaves.
 - **Conversations aren't trusted.** Anything you once pasted into a chat could hold instructions, so Claude summarizes with its file-writing and shell tools turned off.
 
 ## Compatibility

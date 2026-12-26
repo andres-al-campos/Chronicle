@@ -13,11 +13,14 @@ Run: `uv run python -m unittest discover -s pipeline/tests` (or
 
 from __future__ import annotations
 
+import json
 import re
+import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
-from chronicle import sizes
+from chronicle import code_work, sizes
 from chronicle import state as state_mod
 from chronicle.summarize import _strip_preamble
 from chronicle.metrics import (
@@ -508,6 +511,35 @@ class Preambles(unittest.TestCase):
     def test_talk_before_a_summary_is_dropped(self):
         summary = "---\ntitle: X\n---\n\nbody"
         self.assertEqual(_strip_preamble("Here is the summary:\n\n" + summary), summary)
+
+
+class CodeWork(unittest.TestCase):
+    def test_only_what_you_typed_is_counted(self):
+        def user(uuid, text, **extra):
+            return {"type": "user", "uuid": uuid, "timestamp": "2026-11-20T18:00:00Z",
+                    "cwd": "/x/Sundial", "entrypoint": "cli", "message": {"content": text}, **extra}
+
+        def run(root, session, records):
+            path = Path(root, "projects", "p", f"{session}.jsonl")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in records))
+
+        with tempfile.TemporaryDirectory() as root:
+            run(root, "a", [
+                user("1", "fix the icon <system-reminder>not mine</system-reminder>"),
+                user("2", "tool output", toolUseResult={"stdout": "x"}),
+                user("3", "a note", promptSource="system"),
+                {"type": "assistant", "message": {"content": [{"type": "text", "text": "Fixed."}]}},
+            ])
+            run(root, "script", [user("4", "Find two facts", entrypoint="sdk-cli")])
+            env = {"CLAUDE_CONFIG_DIR": root, "CHRONICLE_APP_SESSIONS": str(Path(root, "none"))}
+            with mock.patch.dict("os.environ", env):
+                work = code_work.collect("2026-11-16", "2026-11-30")
+
+        (session,) = work["Sundial"]["sessions"]
+        self.assertEqual(list(work), ["Sundial"])
+        self.assertEqual(session["messages"], ["fix the icon"])
+        self.assertEqual(session["closing"], "Fixed.")
 
 
 if __name__ == "__main__":

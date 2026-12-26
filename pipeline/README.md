@@ -77,6 +77,8 @@ Run Claude to generate per-conversation summaries. Targets are explicit:
 
 - `--uuid UUID` — one conversation
 - `--date LABEL` — every stale conversation in a day, month, quarter or year; two days make a range
+- `synthesize` also reads your Claude Code sessions for the period
+  (`chronicle/code_work.py`) and sends excerpts to Claude, so entries count that work.
 - Summaries and entries aim for a word range (`chronicle/sizes.py`). One outside it
   is still saved, with a warning.
 - `--all-stale` — default; every conversation with `summary_stale == true`
