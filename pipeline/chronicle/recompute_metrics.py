@@ -53,7 +53,7 @@ def _rewrite_if_changed(rel_path: str, new_fields: dict[str, Any], body: str) ->
     new_text = render_with_frontmatter(new_fields, body)
     if path.exists() and path.read_text(encoding="utf-8") == new_text:
         return False
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp = path.with_suffix(f"{path.suffix}.{os.getpid()}.tmp")  # parallel runs rewrite the same files
     tmp.write_text(new_text, encoding="utf-8")
     os.replace(tmp, path)
     return True
