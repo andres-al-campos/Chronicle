@@ -14,6 +14,8 @@ and continue.
 
 from __future__ import annotations
 
+import re
+
 import json
 import os
 from pathlib import Path
@@ -42,6 +44,8 @@ from .paths import (
 )
 from .state import now_iso
 
+
+from .sizes import high_summary_range, summary_range, warning as size_warning
 
 def _instruction_file() -> Path:
     return instructions_dir() / "summarize.txt"
@@ -273,6 +277,12 @@ class MalformedSummaryError(Exception):
 _REQUIRED_FM_KEYS = ("title", "uuid")
 
 
+def _strip_preamble(output: str) -> str:
+    """Drop anything the model said before the frontmatter."""
+    start = re.search(r"^---\n(?=title:)", output, re.M)
+    return output[start.start():] if start else output
+
+
 def _validate_summary_output(output: str) -> None:
     """Reject a model summary whose frontmatter didn't parse, before it's
     written to disk.
@@ -471,10 +481,10 @@ def summarize_one(
     # number. It's framed as "if you judge this high-significance" so it
     # doesn't force anything — but removes the need for the model to do
     # the 10% math itself (which it won't).
-    high_floor = max(int(orig_words * 0.10), 500) if orig_words else 500
+    high_floor, high_ceiling = high_summary_range(orig_words)
     target_line = (
-        f"If you judge this high-significance: minimum {high_floor:,} words "
-        f"(10% of {orig_words:,}).\n"
+        f"If you judge this high-significance: {high_floor:,} to "
+        f"{high_ceiling:,} words (the original is {orig_words:,}).\n"
     )
 
     metrics_block = (
@@ -655,6 +665,7 @@ def summarize_one(
 
         segment_summaries: list[str] = []
         per_segment_target = max(high_floor // n_chunks, 800)
+        per_segment_max = max(high_ceiling // n_chunks, per_segment_target * 3 // 2)
         for i, chunk in enumerate(chunks, 1):
             seg_file = seg_cache_dir / f"segment_{i}.md"
             if seg_file.exists():
@@ -695,11 +706,11 @@ def summarize_one(
                 f"These segment summaries will be mechanically concatenated "
                 f"at the end (no editing pass), so each segment must stand "
                 f"on its own while not repeating earlier segments.\n\n"
-                f"**Your segment summary should be at least {per_segment_target:,} "
-                f"words.** The full conversation target is {high_floor:,} words "
-                f"across {n_chunks} segments. It is better to write too much "
-                f"than too little — there is no later pass that adds material, "
-                f"so anything you leave out now is lost permanently.\n\n"
+                f"**Write {per_segment_target:,} to {per_segment_max:,} words "
+                f"for this segment.** The full conversation target is "
+                f"{high_floor:,} to {high_ceiling:,} words across {n_chunks} "
+                f"segments. Keep every load-bearing idea and say it tightly; "
+                f"there is no later pass that adds or cuts material.\n\n"
                 f"---\n\n"
             )
             input_text = (
@@ -787,6 +798,7 @@ def summarize_one(
     # `---` would otherwise get laundered into a valid-looking file with the
     # body sealed inside the header. Raising here leaves the old summary
     # untouched and tells the caller to regenerate.
+    output = _strip_preamble(output)
     _validate_summary_output(output)
 
     # Write summary. Month derived from created_at so summaries mirror
@@ -847,6 +859,12 @@ def summarize_one(
     # in state so `chronicle ls` can show it without re-reading every file.
     from .metrics import parse_frontmatter
     fm = parse_frontmatter(output)
+    note = size_warning(
+        summary_metrics["words"],
+        summary_range(str(fm.get("significance", "")).strip(), orig_words),
+    )
+    if note:
+        print(note, flush=True)
     sig = fm.get("significance")
     if sig:
         conv_meta["significance"] = sig

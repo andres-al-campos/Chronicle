@@ -28,6 +28,7 @@ from typing import Any
 
 from . import pending as pending_mod
 from . import state as state_mod
+from .sizes import entry_range, warning as size_warning
 from .calendar import (
     ABBR_TO_MONTH,
     PeriodParseError,
@@ -67,6 +68,21 @@ def _extract_headline(output: str) -> str | None:
     if first_line.lower().startswith("headline:"):
         return first_line.split(":", 1)[1].strip()
     return None
+
+
+def _trim_to_entry(output: str) -> str:
+    """Drop anything before the entry. Refuse output with no title: a reply
+    that hit the output limit arrives as its last piece only."""
+    start = re.search(r"^headline:.*$", output, re.M) or re.search(r"^# .*Entry\s*$", output, re.M)
+    title = re.search(r"^# .*Entry\s*$", output, re.M)
+    if not title:
+        raise SystemExit(
+            "The entry came back without its `# … Entry` title, so it is probably "
+            "cut off. Nothing was written.\n"
+            "Fix: re-run the same synthesize command. If it happens again, the "
+            "period is too long for one reply: lower the effort with -e low."
+        )
+    return output[start.start():]
 
 
 def _period_to_date_prefix(period: str) -> str:
@@ -370,6 +386,9 @@ def _write_empty_stub(args: Any, tier: str, range_start: str, range_end: str,
     }
     state["entries"][args.period] = entry_record
     state_mod.merge_save({"entries": {args.period: entry_record}})
+    note = size_warning(entry_metrics["entry_words"], entry_range(tier, source_words))
+    if note:
+        print(note)
 
     print(
         f"✓ {args.period} ({tier}) — empty period, stub written → "
@@ -842,27 +861,19 @@ def _run_one(args: Any) -> None:
         if is_partial
         else ""
     )
-    # For half-tier entries, compute and pass a floor target so the model
-    # has a concrete word-count minimum (25% of total summary input).
-    # Higher tiers get no floor — their input is already determined.
-    if tier == "half":
-        total_summary_words = sum(
-            it.get("source_metrics", {}).get("summary_words", 0) for it in items
-        )
-        half_floor = max(int(total_summary_words * 0.25), 500)
-        metrics_target = (
-            f"# Entry metrics target\n\n"
-            f"sources_summary_words: {total_summary_words:,}\n"
-            f"minimum_entry_words: {half_floor:,} (25% of source summaries)\n\n"
-            f"Before finishing, estimate your entry's word count. If it's below "
-            f"{half_floor:,} words, you've likely compressed away material that "
-            f"won't survive to the quarterly tier. Exception: if the input "
-            f"summaries were thin (few conversations, mostly low-sig), the "
-            f"floor doesn't apply — don't pad.\n\n"
-            f"---\n\n"
-        )
-    else:
-        metrics_target = ""
+    source_words = sum(
+        it.get("source_metrics", {}).get("summary_words", 0) for it in items
+    )
+    low, high = entry_range(tier, source_words)
+    metrics_target = (
+        f"# Entry metrics target\n\n"
+        f"source_words: {source_words:,}\n"
+        f"entry_words: {low:,} to {high:,}\n\n"
+        f"Before finishing, estimate your entry's word count. Over {high:,}, "
+        f"cut. Under {low:,}, you've likely lost material the next tier needs "
+        f"(unless the inputs were thin — don't pad).\n\n"
+        f"---\n\n"
+    )
 
     input_text = (
         f"# Glossary (project/term reference — use when matching, leave verbatim otherwise)\n\n"
@@ -891,7 +902,7 @@ def _run_one(args: Any) -> None:
     except ClaudeInvocationError as e:
         print(f"claude error: {e}")
         raise SystemExit(1)
-    output = reply.text
+    output = _trim_to_entry(reply.text)
     # Record the model that answered, not the alias that was asked for.
     model = reply.model or model
 

@@ -32,21 +32,18 @@ the "Period to synthesize" header. Match your granularity to the tier:
 
 - Half-month: detail-level. Specific conversations, specific artifacts,
   the texture of about two weeks. This is where concrete details land.
-  Half-month entries have a soft floor: aim for at least 25% of the
-  total source summary word count. Halves are the last tier where
-  conversation material can enter the permanent record — if a half
-  compresses too aggressively, load-bearing material is lost before
-  reaching the quarterly. The exact floor number is computed and passed
-  in the input header. If the summaries were thin (few conversations,
-  mostly low-significance), the floor doesn't apply — don't pad.
-  When in doubt about length, cut — see the cutting guidance below.
+  Stay inside the word range given in the input header. Halves are the
+  last tier where conversation material can enter the permanent record,
+  so keep what is load-bearing and say it tightly. If the summaries were
+  thin (few conversations, mostly low-significance), the minimum doesn't
+  apply — don't pad.
 - Quarterly: six halves (two per month, three months). What did the
   quarter look like in retrospect? What started, what ended, what held?
-  Target ratio: 20–30% of source half-entry words.
+  Stay inside the word range given in the input header.
 - Yearly: four quarters. The character of the year. This is the most
-  interpretive tier — 40–50% of source quarter-entry words is
-  appropriate. The yearly earns its length through connections and arcs
-  that only become visible across four quarters.
+  interpretive tier. The yearly earns its length through connections
+  and arcs that only become visible across four quarters. Stay inside the
+  word range given in the input header.
 
 Never re-list every conversation at the quarter or year tier. That's what
 the half entries are for. Upper tiers compress and connect.

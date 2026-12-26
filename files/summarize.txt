@@ -39,34 +39,18 @@ almost certainly will. Budget your words accordingly.
 
 **Why this matters**: summaries are the *only* artifact that survives
 into quarterly synthesis. The quarterly reads half-month entries, each
-built from summaries. If a high-significance idea was in the
-conversation but not in the summary, it's gone forever — there is no
-second pass. For high-significance work, it is always better to
-over-cover than to under-cover. A summary that's "too long" loses
-nothing downstream; one that's too short loses material permanently.
+built from summaries. Keep every load-bearing idea, and say each one
+tightly. The full conversation is kept, so a summary that is missing a
+detail can be redone; one that is bloated costs every reader after it.
 
-The input metadata includes a line like "If you judge this
-high-significance: minimum N words (10% of M)." That is your hard
-floor if — and only if — you decide this conversation is `high`.
-Do not finish a high-significance summary until you've hit that
-number.
+The input metadata gives a word range for a high-significance summary.
+It applies if — and only if — you decide this conversation is `high`.
 
 Concretely:
-- `high` significance: **minimum 10% of the original word count,
-  no ceiling.** A 10,000-word conversation needs at least ~1,000
-  words; a 50,000-word one needs at least ~5,000; a 65,000-word
-  one needs at least ~6,500. Do not stop because the summary
-  "feels thorough" — if you haven't hit 10%, keep going. Ask
-  yourself: have I captured every distinct idea, frame, decision,
-  coinage, and thread? If not, keep writing. Longer is always
-  better than lossy for high-significance work. Err long.
-
-  **Self-check before finishing:** estimate your summary's word
-  count. If your summary is approximately N words and the
-  conversation was M words, that's N/M. If it's below 10%, you
-  have almost certainly compressed away load-bearing frames — go
-  back and recover them. The wrapper computes the exact ratio
-  afterward, but you should sanity-check before stopping.
+- `high` significance: **stay inside the range in the input header.**
+  Under it, you have almost certainly compressed away load-bearing
+  frames. Over it, cut restatement, narration and the weakest threads
+  until you are inside it.
 - `medium`: cover the load-bearing material, cut everything else
   hard. Most conversations land here.
 - `low`: **stub it.** A low-significance conversation gets 1–3

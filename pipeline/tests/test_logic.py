@@ -17,7 +17,9 @@ import re
 import unittest
 from pathlib import Path
 
+from chronicle import sizes
 from chronicle import state as state_mod
+from chronicle.summarize import _strip_preamble
 from chronicle.metrics import (
     entry_body,
     parse_frontmatter,
@@ -32,6 +34,7 @@ from chronicle.calendar import (
 )
 from chronicle.synthesize import (
     _half_label_kind,
+    _trim_to_entry,
     _resolve_children_with_merges,
     _resolve_half_label,
 )
@@ -480,6 +483,31 @@ class ModelNames(unittest.TestCase):
             "If a family name resolves to an old model, update Claude Code: "
             "claude install latest",
         )
+
+
+class Sizes(unittest.TestCase):
+    def test_a_new_file_outside_its_range_is_flagged(self):
+        high = sizes.summary_range("high", 10_000)
+        self.assertEqual(high, (1000, 1500))
+        self.assertIsNone(sizes.warning(1200, high))
+        self.assertIn("over", sizes.warning(2000, high))
+        self.assertIn("under", sizes.warning(600, high))
+        self.assertIsNone(sizes.warning(5000, sizes.summary_range("medium", 10_000)))
+        self.assertEqual(sizes.entry_range("half", 10_000), (2500, 3500))
+
+
+class Preambles(unittest.TestCase):
+    def test_talk_before_the_entry_is_dropped(self):
+        entry = "headline: X\n# 2026_05_H2 Entry\nbody"
+        self.assertEqual(_trim_to_entry("I'll synthesize now.\n\n" + entry), entry)
+
+    def test_a_cut_off_entry_is_refused(self):
+        with self.assertRaises(SystemExit):
+            _trim_to_entry("ermes, Sundial, Momus\n*Entry closed*")
+
+    def test_talk_before_a_summary_is_dropped(self):
+        summary = "---\ntitle: X\n---\n\nbody"
+        self.assertEqual(_strip_preamble("Here is the summary:\n\n" + summary), summary)
 
 
 if __name__ == "__main__":
