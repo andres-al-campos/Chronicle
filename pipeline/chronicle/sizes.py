@@ -46,5 +46,6 @@ def warning(words: int, expected: tuple[int, int] | None) -> str | None:
     side = "over" if words > high else "under"
     return (
         f"    ⚠ {words:,} words, {side} the {low:,}–{high:,} range. "
-        "To redo it, re-run with -f (summarize) or the same -p (synthesize)."
+        "To redo it: summarize -u <uuid> -f. For an entry, delete its "
+        "synthesized_at in pipeline-data/state.json, then synthesize -p <period>."
     )
