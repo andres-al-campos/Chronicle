@@ -13,7 +13,9 @@ Run: `uv run python -m unittest discover -s pipeline/tests` (or
 
 from __future__ import annotations
 
+import re
 import unittest
+from pathlib import Path
 
 from chronicle import state as state_mod
 from chronicle.metrics import (
@@ -460,6 +462,24 @@ class MalformedSummaryGuard(unittest.TestCase):
 
     def test_recover_returns_none_without_frontmatter(self):
         self.assertIsNone(self.recover("no frontmatter here\n"))
+
+
+class ModelNames(unittest.TestCase):
+    def test_no_model_version_is_pinned(self):
+        pinned = re.compile(r"claude-(?:opus|sonnet|haiku|fable)-\d")
+        package = Path(state_mod.__file__).parent
+        found = [
+            path.name
+            for path in package.glob("*.py")
+            # Records which models wrote old files, so it has to name versions.
+            if path.name != "backfill_model.py" and pinned.search(path.read_text("utf-8"))
+        ]
+        self.assertEqual(
+            found, [],
+            "Name the model by family (opus, sonnet, haiku) so it stays the latest. "
+            "If a family name resolves to an old model, update Claude Code: "
+            "claude install latest",
+        )
 
 
 if __name__ == "__main__":

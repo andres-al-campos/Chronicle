@@ -878,8 +878,8 @@ def _run_one(args: Any) -> None:
         + "\n\n---\n\n".join(f"{it['heading']}\n\n{it['body']}" for it in items)
     )
 
-    from .cli import DEFAULT_MODEL, resolve_model
-    model = getattr(args, "model", None) or resolve_model(DEFAULT_MODEL)
+    from .cli import DEFAULT_MODEL
+    model = getattr(args, "model", None) or DEFAULT_MODEL
     effort = getattr(args, "effort", None) or "low"
     print(f"  Model: {model} · effort: {effort} (extended thinking)")
     try:

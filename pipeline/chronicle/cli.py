@@ -6,25 +6,13 @@ import argparse
 import sys
 from pathlib import Path
 
-# Opus and Sonnet are pinned: Claude Code's own short names can lag a release
-# (2.1.352 still resolves them to 5.5). Move these when a newer model ships.
-# haiku goes to the CLI as it is. The exact model that ran is read back from
-# the CLI's JSON output and recorded.
-MODEL_ALIASES: dict[str, str] = {
-    "opus": "claude-opus-5-6",
-    "sonnet": "claude-sonnet-5-6",
-}
-
-# The summarize/synthesize default.
+# The summarize/synthesize default. Models are only ever named by family (opus,
+# sonnet, haiku): Claude Code resolves each to the latest, and the exact model
+# that ran is read back from its JSON output and recorded.
 DEFAULT_MODEL = "opus"
 
 # Shared effort choices for the summarize/synthesize -e flag.
 EFFORT_CHOICES = ["low", "medium", "high", "max"]
-
-
-def resolve_model(name: str) -> str:
-    """Resolve a short alias to a full model ID, or pass through as-is."""
-    return MODEL_ALIASES.get(name, name)
 
 
 def _ingest_cmd(args: argparse.Namespace) -> None:
@@ -69,7 +57,7 @@ def _sync_cmd(args: argparse.Namespace) -> None:
         force=False,
         dry_run=getattr(args, "dry_run", False),
         workers=getattr(args, "workers", 1),
-        model=resolve_model(getattr(args, "model", DEFAULT_MODEL)),
+        model=getattr(args, "model", DEFAULT_MODEL),
         effort=getattr(args, "effort", "low"),
     )
     summarize.run(sum_args)
@@ -82,13 +70,11 @@ def _status_cmd(args: argparse.Namespace) -> None:
 
 def _summarize_cmd(args: argparse.Namespace) -> None:
     from . import summarize
-    args.model = resolve_model(args.model)
     summarize.run(args)
 
 
 def _synthesize_cmd(args: argparse.Namespace) -> None:
     from . import synthesize
-    args.model = resolve_model(args.model)
     synthesize.run(args)
 
 
@@ -136,7 +122,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument("-i", "--ingest-only", action="store_true", help="Stop after ingest — no summarize, no Claude, no spend (the old default).")
     p_sync.add_argument("-n", "--dry-run", action="store_true", help="Ingest, then list the conversations that would be summarized without calling Claude.")
     p_sync.add_argument("-w", "--workers", type=int, default=1, help="Parallel claude invocations for the summarize pass (default 1; try 4 for bulk).")
-    p_sync.add_argument("-m", "--model", default=DEFAULT_MODEL, help="Model alias (opus, sonnet, haiku) or full ID for the summarize pass. Default: opus (Opus 5.6).")
+    p_sync.add_argument("-m", "--model", default=DEFAULT_MODEL, help="Model alias (opus, sonnet, haiku) or full ID for the summarize pass. Default: opus, the latest Opus.")
     p_sync.add_argument("-e", "--effort", default="low", choices=EFFORT_CHOICES, help="Extended thinking effort level for the summarize pass (default: low).")
     p_sync.set_defaults(func=_sync_cmd)
 
@@ -152,7 +138,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sum.add_argument("-f", "--force", action="store_true", help="Force re-summarize even if already fresh. Deletes existing summary file(s) first.")
     p_sum.add_argument("-n", "--dry-run", action="store_true", help="List the conversations that would be summarized, in order, without calling Claude.")
     p_sum.add_argument("-w", "--workers", type=int, default=1, help="Parallel claude invocations (default 1; try 4 for bulk runs). Watch for API rate limits.")
-    p_sum.add_argument("-m", "--model", default=DEFAULT_MODEL, help="Model alias (opus, sonnet, haiku) or full ID. The exact model that ran is recorded. Default: opus (Opus 5.6).")
+    p_sum.add_argument("-m", "--model", default=DEFAULT_MODEL, help="Model alias (opus, sonnet, haiku) or full ID. The exact model that ran is recorded. Default: opus, the latest Opus.")
     p_sum.add_argument("-e", "--effort", default="low", choices=EFFORT_CHOICES, help="Extended thinking effort level (default: low).")
     p_sum.set_defaults(func=_summarize_cmd)
 
@@ -174,7 +160,7 @@ def build_parser() -> argparse.ArgumentParser:
         "-n", "--dry-run", action="store_true",
         help="With no --period: list the periods that would be synthesized, in order, without running Claude.",
     )
-    p_syn.add_argument("-m", "--model", default=DEFAULT_MODEL, help="Model alias (opus, sonnet, haiku) or full ID. The exact model that ran is recorded. Default: opus (Opus 5.6).")
+    p_syn.add_argument("-m", "--model", default=DEFAULT_MODEL, help="Model alias (opus, sonnet, haiku) or full ID. The exact model that ran is recorded. Default: opus, the latest Opus.")
     p_syn.add_argument("-e", "--effort", default="low", choices=EFFORT_CHOICES, help="Extended thinking effort level (default: low).")
     p_syn.add_argument("-y", "--yes", action="store_true", help="Skip confirmation prompts (period not yet ended, stale summaries).")
     p_syn.set_defaults(func=_synthesize_cmd)
@@ -232,10 +218,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bkw.add_argument("-f", "--force", action="store_true", help="Re-extract even if keywords already exist.")
     p_bkw.add_argument("-w", "--workers", type=int, default=3, help="Parallel workers (default: 3).")
     p_bkw.add_argument("-m", "--model", default="haiku", help="Model for keyword extraction (default: haiku).")
-    def _bkw_cmd(a: argparse.Namespace) -> None:
-        a.model = resolve_model(a.model)
-        __import__("chronicle.backfill_keywords", fromlist=["run"]).run(a)
-    p_bkw.set_defaults(func=_bkw_cmd)
+    p_bkw.set_defaults(func=lambda a: __import__("chronicle.backfill_keywords", fromlist=["run"]).run(a))
 
     p_stale = sub.add_parser(
         "stale", aliases=["stl"],
