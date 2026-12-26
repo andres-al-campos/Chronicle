@@ -272,9 +272,11 @@ It is there so the answer to "what had my attention" is true.
   order must reflect it. Never write that nothing was built when it
   shows work.
 - In The Portfolio, give each project with 2% or more of the words its
-  row, with its session count, and in Notes what was worked on and where
-  it ended, from the excerpts. If the project already has a row, add to
-  that row. Don't invent an ending the excerpts don't show.
+  row, and in Notes what was worked on and where it ended, from the
+  excerpts. If the project already has a row, add to that row. Don't invent
+  an ending the excerpts don't show.
+- When a period has coding sessions, write every Count the same way:
+  "2 chats", "3 sessions", or "2 chats, 3 sessions".
 - Keep it short. Outside The Portfolio, spend at most a few sentences on
   this work. Don't retell sessions.
 - Sessions that weren't about code (a question about food, health, money,
