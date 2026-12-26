@@ -142,7 +142,7 @@ def collect(start: str, end: str) -> dict[str, dict]:
                 continue
             if record.get("type") == "assistant":
                 reply = _reply(record)
-                if reply and in_range and not record.get("isSidechain"):
+                if reply and in_range and session and not record.get("isSidechain"):
                     session["closing"] = reply
                 continue
             typed = _typed(record, brief_pending)

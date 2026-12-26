@@ -90,7 +90,7 @@ def write_pending(
             ]
             stale_entries.append(
                 f"- {period_label} · {len(changed)} conversations changed since last "
-                f"synthesis ({entry['synthesized_at'][:10]})"
+                f"synthesis ({entry.get('synthesized_at', 'never')[:10]})"
             )
 
     # Deleted this ingest.
