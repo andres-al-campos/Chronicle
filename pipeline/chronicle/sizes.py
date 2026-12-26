@@ -4,7 +4,8 @@ range gets a warning."""
 
 from __future__ import annotations
 
-# Share of the source's words, (low, high).
+# Share of the source's words, (low, high). Guides, not limits.
+MEDIUM_SUMMARY = (0.05, 0.10)
 HIGH_SUMMARY = (0.10, 0.15)
 ENTRY = {"half": (0.25, 0.35), "quarter": (0.20, 0.30), "year": (0.40, 0.50)}
 # A low-significance summary is 1-3 sentences.
@@ -17,10 +18,17 @@ def high_summary_range(original_words: int) -> tuple[int, int]:
     return max(int(original_words * low), 500), max(int(original_words * high), 750)
 
 
+def medium_summary_range(original_words: int) -> tuple[int, int]:
+    low, high = MEDIUM_SUMMARY
+    return max(int(original_words * low), 150), max(int(original_words * high), 400)
+
+
 def summary_range(significance: str, original_words: int) -> tuple[int, int] | None:
-    """None where there's no number to hold it to (medium)."""
+    """None for a significance that isn't one of the three tiers."""
     if significance == "high":
         return high_summary_range(original_words)
+    if significance == "medium":
+        return medium_summary_range(original_words)
     if significance == "low":
         return 0, LOW_SUMMARY_WORDS
     return None

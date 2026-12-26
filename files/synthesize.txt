@@ -32,18 +32,33 @@ the "Period to synthesize" header. Match your granularity to the tier:
 
 - Half-month: detail-level. Specific conversations, specific artifacts,
   the texture of about two weeks. This is where concrete details land.
-  Stay inside the word range given in the input header. Halves are the
+  Aim for the word range in the input header. Halves are the
   last tier where conversation material can enter the permanent record,
   so keep what is load-bearing and say it tightly. If the summaries were
   thin (few conversations, mostly low-significance), the minimum doesn't
   apply — don't pad.
 - Quarterly: six halves (two per month, three months). What did the
   quarter look like in retrospect? What started, what ended, what held?
-  Stay inside the word range given in the input header.
+  Aim for the word range in the input header.
 - Yearly: four quarters. The character of the year. This is the most
   interpretive tier. The yearly earns its length through connections
-  and arcs that only become visible across four quarters. Stay inside the
-  word range given in the input header.
+  and arcs that only become visible across four quarters. Aim for the
+  word range in the input header.
+
+A range is a guide, not a hard limit: go past it when the material needs
+the room, never for restatement.
+
+Keep, in this order:
+1. Decisions made and positions arrived at.
+2. Key phrases and quotes, word for word. At their best they are
+   already compressed wisdom: don't paraphrase one that says it better
+   than you would.
+3. Frames, distinctions and coinages, explained well enough to make
+   sense later.
+4. The one example or number that made each of them click.
+
+Cut first: the path to a conclusion, second and third examples, and
+facts anyone could look up again.
 
 Never re-list every conversation at the quarter or year tier. That's what
 the half entries are for. Upper tiers compress and connect.
@@ -199,6 +214,9 @@ distinction and an example. Scale with how much there is to actually
 explain. Don't pad simple things; don't compress complex ones.
 
 ## Quotes
+
+Where a source has the original words for a conviction, quote them
+rather than rewording them.
 
 The quotable, at-a-glance version of this period's convictions. Each
 bullet is one sentence: a position stated sharply enough to be

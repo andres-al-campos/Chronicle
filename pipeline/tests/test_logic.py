@@ -492,7 +492,7 @@ class Sizes(unittest.TestCase):
         self.assertIsNone(sizes.warning(1200, high))
         self.assertIn("over", sizes.warning(2000, high))
         self.assertIn("under", sizes.warning(600, high))
-        self.assertIsNone(sizes.warning(5000, sizes.summary_range("medium", 10_000)))
+        self.assertEqual(sizes.summary_range("medium", 10_000), (500, 1000))
         self.assertEqual(sizes.entry_range("half", 10_000), (2500, 3500))
 
 

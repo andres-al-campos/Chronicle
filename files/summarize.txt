@@ -25,9 +25,17 @@ Cut: ceremony, restatement, throat-clearing, "that's a good point",
 clarification loops that didn't change the answer, social
 lubrication, hedging.
 
-Keep: every distinct idea, every named frame, every distinction
-that was drawn, every concrete artifact, every number, every
-coinage, every verbatim line that did real work.
+Keep, in this order:
+1. Decisions made and positions arrived at.
+2. Key phrases and quotes, word for word. At their best they are
+   already compressed wisdom: don't paraphrase one that says it better
+   than you would.
+3. Frames, distinctions and coinages, explained well enough to make
+   sense later.
+4. The one example or number that made each of them click.
+
+Cut first: the path to a conclusion, second and third examples, and
+facts anyone could look up again.
 
 Length scales with significance, not with input size.
 
@@ -43,14 +51,14 @@ built from summaries. Keep every load-bearing idea, and say each one
 tightly. The full conversation is kept, so a summary that is missing a
 detail can be redone; one that is bloated costs every reader after it.
 
-The input metadata gives a word range for a high-significance summary.
-It applies if — and only if — you decide this conversation is `high`.
+The input metadata gives a word range for `medium` and for `high`. Use
+the one for the tier you decide on. A range is a guide, not a hard
+limit: go past it when the material needs the room, never for
+restatement or narration.
 
 Concretely:
-- `high` significance: **stay inside the range in the input header.**
-  Under it, you have almost certainly compressed away load-bearing
-  frames. Over it, cut restatement, narration and the weakest threads
-  until you are inside it.
+- `high` significance: load-bearing. Well under the range, you have
+  probably compressed away frames that matter.
 - `medium`: cover the load-bearing material, cut everything else
   hard. Most conversations land here.
 - `low`: **stub it.** A low-significance conversation gets 1–3

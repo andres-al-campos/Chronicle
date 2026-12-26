@@ -45,7 +45,7 @@ from .paths import (
 from .state import now_iso
 
 
-from .sizes import high_summary_range, summary_range, warning as size_warning
+from .sizes import high_summary_range, medium_summary_range, summary_range, warning as size_warning
 
 def _instruction_file() -> Path:
     return instructions_dir() / "summarize.txt"
@@ -486,9 +486,11 @@ def summarize_one(
     # doesn't force anything — but removes the need for the model to do
     # the 10% math itself (which it won't).
     high_floor, high_ceiling = high_summary_range(orig_words)
+    medium_low, medium_high = medium_summary_range(orig_words)
     target_line = (
-        f"If you judge this high-significance: {high_floor:,} to "
-        f"{high_ceiling:,} words (the original is {orig_words:,}).\n"
+        f"The original is {orig_words:,} words. Aim for {medium_low:,} to "
+        f"{medium_high:,} words if you judge this medium-significance, "
+        f"{high_floor:,} to {high_ceiling:,} if high.\n"
     )
 
     metrics_block = (
@@ -710,7 +712,7 @@ def summarize_one(
                 f"These segment summaries will be mechanically concatenated "
                 f"at the end (no editing pass), so each segment must stand "
                 f"on its own while not repeating earlier segments.\n\n"
-                f"**Write {per_segment_target:,} to {per_segment_max:,} words "
+                f"**Aim for {per_segment_target:,} to {per_segment_max:,} words "
                 f"for this segment.** The full conversation target is "
                 f"{high_floor:,} to {high_ceiling:,} words across {n_chunks} "
                 f"segments. Keep every load-bearing idea and say it tightly; "

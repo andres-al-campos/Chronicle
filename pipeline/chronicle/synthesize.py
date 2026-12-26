@@ -869,8 +869,8 @@ def _run_one(args: Any) -> None:
         f"# Entry metrics target\n\n"
         f"source_words: {source_words:,}\n"
         f"entry_words: {low:,} to {high:,}\n\n"
-        f"Before finishing, estimate your entry's word count. Over {high:,}, "
-        f"cut. Under {low:,}, you've likely lost material the next tier needs "
+        f"Before finishing, estimate your entry's word count. Well over {high:,}, "
+        f"cut. Well under {low:,}, you've likely lost material the next tier needs "
         f"(unless the inputs were thin — don't pad).\n\n"
         f"---\n\n"
     )
