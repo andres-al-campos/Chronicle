@@ -148,6 +148,11 @@ _SUMMARY_SUBHEADER_RE = _re.compile(
 )
 
 
+def _stats_line(orig_words: int, summary_words: int, ratio: float, model: str = "") -> str:
+    suffix = f" · {model}" if model else ""
+    return f"**{orig_words:,} words → {summary_words:,} words · {ratio:.4f} ratio{suffix}**"
+
+
 def _inject_summary_subheader(
     output: str, orig_words: int, summary_words: int, ratio: float,
     conversation_model: str = "",
@@ -165,8 +170,7 @@ def _inject_summary_subheader(
     body = _SUMMARY_SUBHEADER_RE.sub("", body, count=1)
     # Strip leading blank lines so we don't get double-spacing.
     body = body.lstrip("\n")
-    model_suffix = f" · {conversation_model}" if conversation_model else ""
-    stats = f"**{orig_words:,} words → {summary_words:,} words · {ratio:.4f} ratio{model_suffix}**"
+    stats = _stats_line(orig_words, summary_words, ratio, conversation_model)
     new_body = f"{stats}\n\n{body}"
     if fields:
         return render_with_frontmatter(fields, new_body)

@@ -84,7 +84,7 @@ def _recompute_summaries(state: dict[str, Any]) -> tuple[int, int]:
         # apples prose count against the original.
         # Also strip the stats subheader before measuring — it's metadata,
         # not prose, and including it would create the same feedback loop.
-        from .summarize import _SUMMARY_SUBHEADER_RE, _inject_summary_subheader
+        from .summarize import _SUMMARY_SUBHEADER_RE, _stats_line
         body_clean = _SUMMARY_SUBHEADER_RE.sub("", body, count=1).lstrip("\n")
         m = measure_text(body_clean)
         orig_chars = c.get("original_chars") or 0
@@ -96,7 +96,7 @@ def _recompute_summaries(state: dict[str, Any]) -> tuple[int, int]:
         new_fields["compression_ratio"] = ratio
         # Re-inject the stats subheader with corrected values.
         final_body = _SUMMARY_SUBHEADER_RE.sub("", body, count=1).lstrip("\n")
-        stats = f"**{orig_words:,} words → {m['words']:,} words · {ratio:.4f} ratio**"
+        stats = _stats_line(orig_words, m["words"], ratio, fields.get("conversation_model", ""))
         final_body = f"{stats}\n\n{final_body}"
         if _rewrite_if_changed(c["summary_file"], new_fields, final_body):
             files += 1
