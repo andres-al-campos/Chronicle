@@ -216,18 +216,18 @@ explain. Don't pad simple things; don't compress complex ones.
 
 ## Quotes
 
-Where a source has the original words for a conviction, quote them
-rather than rewording them. Keep every one of Alejandro's lines that
-compresses an idea or a turn well, however many that is.
+The period's sharpest lines, at a glance. A quote is there to bring its
+moment back, so every line in this list must also appear, word for word,
+in the body above, next to what prompted it: the question, the situation or
+the argument it answered. A slogan with no moment brings nothing back. If a
+line isn't worth a sentence of that context, leave it out.
 
-The quotable, at-a-glance version of this period's convictions. Each
-bullet is one sentence: a position stated sharply enough to be
-memorable.
+Prefer Alejandro's own words. They are the easiest to place. Keep every one
+of theirs that compresses an idea or a turn well. A line of Claude's earns
+a place only when it is as good, and the body says it was Claude's.
 
-Do NOT re-explain concepts already covered in "What had your attention."
-If a concept was fully unpacked above, state it here as a one-liner that
-references it by name. The reader has already read the explanation; this
-section is for fast retrieval and scanning, not for comprehension.
+Where a source has the original words, quote them exactly. Each bullet is
+just the line: the context is already above, so don't repeat it here.
 
 Good: "Contradictions only exist in models, not in reality."
 Good: "The options market is a planetary supercomputer — harness it,
