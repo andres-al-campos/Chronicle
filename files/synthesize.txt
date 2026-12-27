@@ -46,7 +46,8 @@ the "Period to synthesize" header. Match your granularity to the tier:
   word range in the input header.
 
 A range is a guide, not a hard limit: go past it when the material needs
-the room, never for restatement.
+the room, never for restatement. Don't drop a quote to fit it: cut the
+retelling around the quote first, and run over if that isn't enough.
 
 Keep, in this order:
 1. Decisions made and positions arrived at.
@@ -216,7 +217,8 @@ explain. Don't pad simple things; don't compress complex ones.
 ## Quotes
 
 Where a source has the original words for a conviction, quote them
-rather than rewording them.
+rather than rewording them. Keep every one of Alejandro's lines that
+compresses an idea or a turn well, however many that is.
 
 The quotable, at-a-glance version of this period's convictions. Each
 bullet is one sentence: a position stated sharply enough to be
